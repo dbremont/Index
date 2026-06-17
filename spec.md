@@ -1,42 +1,55 @@
-# Spec
+# Tool Index Spec
 
-Index System:
+> The Tool Index is a discovery and navigation service that helps me locate, understand, and navigate the tools I have created or integrated to support my operational capabilities and tasks.
 
-- View
-- ...
+## Purpose
 
-## Formulation
+Provide a centralized index of available tools and their functions, enabling efficient discovery of the capabilities available to the agent.
 
-An Index System is a retrieval-oriented data system that supports:
+## Functions
 
-- Addressability (locating specific resources)
-- Exploration (navigating semantic/topical structure)
-- Prioritization (surfacing relevant/high-value items)
-- Compression (summarizing large corpora into navigable representations)
+- Search tools by name, keyword, domain, or capability.
+- Browse the catalog of available tools.
+- Discover which tools support a particular task or objective.
+- Retrieve tool descriptions, specifications, and usage information.
+- Navigate to related or complementary tools.
+- Explain how a tool contributes to the agent's overall capabilities.
 
-Formally:
+## Inputs
 
-An Index System = $(D, R, Q, V, S)$
+- Search query
+- Capability query
+- Domain or category filter
+- Tool identifier
 
-- D: Data store (resource objects)
-- R: Representation layer (metadata + embeddings)
-- Q: Query operators (search, filter, rank)
-- V: Views (UI projections over query results)
-- S: Signals (behavioral + explicit scoring)
+## Outputs
 
-## Data Set
+- Matching tools
+- Tool summaries
+- Tool specifications
+- Related tools
+- Capability mappings
+- Navigation references
 
-- id
-- title
-- url
-- type (article, repo, doc, dataset, tool…)
-- topics (multi-label taxonomy)
-- summary (compressed semantic representation)
-- embedding (for semantic search)
-- timestamps (created, last accessed)
-- signals (importance, frequency, rating)
+## Implementation
+
+- We need a html, css, js etc based frond end.
+- This is our first Iteration - hard code the tools data.
+- Uses an OpenAI-compatible LLM as the intractable problems computational layer.
+- Supports configurable storage and indexing backends.
+- Supports configurable ranking and retrieval strategies.
+- Designed to be extensible and implementation-agnostic.
+
+## Toolset
+
+> My current tools are:
+
+- Epistemica : https://www.bremontix.xyz/toolbox/epistemica/
+- Tecnica :    https://www.bremontix.xyz/toolbox/tecnica/
+- Sociognosis: https://bremontix.xyz/lab/research/onto/
+- Bremontix Ars: ...
+- Bremontix Thesaurus: ...
 
 ## References
 
-- [Monocle](https://thesephist.com/posts/monocle/)
 - ...

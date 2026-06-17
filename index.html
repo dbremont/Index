@@ -1,1255 +1,867 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Index System</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200..900;1,9..40,200..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tool Index — Bremontix</title>
 <style>
   :root {
-    --bg: #0f0f0f;
-    --bg-elevated: #1a1a1a;
-    --bg-card: #1f1f1f;
-    --bg-hover: #2a2a2a;
-    --fg: #e8e4de;
-    --fg-muted: #8a847a;
-    --fg-dim: #5a5650;
-    --accent: #d4a04a;
-    --accent-dim: rgba(212,160,74,0.15);
-    --accent-glow: rgba(212,160,74,0.08);
-    --border: #2a2724;
-    --border-light: #353230;
-    --red: #c45c4a;
-    --green: #5aad6a;
-    --blue: #5a8fc4;
-    --purple: #9a7cc4;
-    --teal: #4aafad;
+    --bg: #f6f4ee;
+    --surface: #ffffff;
+    --surface-2: #efece3;
+    --ink: #1a1a1a;
+    --ink-soft: #5a5650;
+    --ink-faint: #8a8580;
+    --accent: #2f4858;
+    --accent-soft: #d7e0e6;
+    --line: #d8d3c7;
+    --warn: #8a5a2b;
+    --good: #2f6b4f;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 24px rgba(0,0,0,0.06);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #14161a;
+    --surface: #1c1f25;
+    --surface-2: #232730;
+    --ink: #eceae3;
+    --ink-soft: #b8b3a8;
+    --ink-faint: #7a766e;
+    --accent: #8fb4c9;
+    --accent-soft: #2a3845;
+    --line: #2c313a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px rgba(0,0,0,0.35);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    font-family: 'DM Sans', sans-serif;
     background: var(--bg);
-    color: var(--fg);
-    overflow: hidden;
-    height: 100vh;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
-  .mono { font-family: 'JetBrains Mono', monospace; }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--fg-dim); }
-
-  /* Sidebar */
-  .sidebar {
-    width: 240px;
-    background: var(--bg-elevated);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    flex-shrink: 0;
+  /* ---------- Layout ---------- */
+  header.top {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 20;
   }
-  .sidebar-brand {
-    padding: 24px 20px 20px;
-    border-bottom: 1px solid var(--border);
+  .top-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 16px 24px;
+    display: flex; align-items: center; gap: 20px;
   }
-  .sidebar-nav { padding: 12px 10px; flex: 1; }
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    color: var(--fg-muted);
-    font-size: 13.5px;
-    font-weight: 500;
-    transition: all 0.2s;
-    position: relative;
-    margin-bottom: 2px;
+  .brand {
+    display: flex; align-items: baseline; gap: 10px;
+    font-family: var(--serif);
   }
-  .nav-item:hover { background: var(--bg-hover); color: var(--fg); }
-  .nav-item.active {
-    background: var(--accent-dim);
-    color: var(--accent);
+  .brand .mark { font-size: 19px; font-weight: 600; letter-spacing: 0.2px; }
+  .brand .sub  { font-size: 12px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 1.2px; }
+  .top-spacer { flex: 1; }
+  .search-wrap {
+    flex: 1; max-width: 520px; position: relative;
   }
-  .nav-item.active::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 18px;
-    background: var(--accent);
-    border-radius: 0 3px 3px 0;
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
   }
-  .nav-item i { width: 18px; text-align: center; font-size: 14px; }
-  .nav-badge {
-    margin-left: auto;
-    background: var(--bg-hover);
-    color: var(--fg-dim);
-    font-size: 11px;
-    padding: 1px 7px;
-    border-radius: 10px;
-    font-weight: 600;
-  }
-  .nav-item.active .nav-badge { background: rgba(212,160,74,0.2); color: var(--accent); }
-
-  /* Main */
-  .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .view-header {
-    padding: 20px 32px 16px;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .view-body { flex: 1; overflow-y: auto; padding: 24px 32px 40px; }
-
-  /* Cards */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    transition: all 0.25s;
-  }
-  .card:hover { border-color: var(--border-light); }
-  .card-interactive:hover {
+  .search-wrap input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(0,0,0,0.3);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search-wrap .icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-faint); font-size: 14px;
+  }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--ink-soft); padding: 8px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-family: var(--sans);
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+
+  main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 28px 24px 80px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+    aside.filters { position: static !important; }
+  }
+
+  aside.filters {
+    position: sticky; top: 88px; align-self: start;
+    font-size: 13px;
+  }
+  aside.filters h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--ink-faint); margin: 18px 0 8px; font-weight: 600;
+  }
+  aside.filters h3:first-child { margin-top: 0; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; margin: 3px 4px 3px 0;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); cursor: pointer;
+    font-size: 12px; color: var(--ink-soft);
+    transition: all .12s;
+  }
+  .filter-chip:hover { border-color: var(--accent); color: var(--ink); }
+  .filter-chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .filter-chip .count { opacity: .65; font-variant-numeric: tabular-nums; }
+  .filter-chip.active .count { opacity: .85; }
+
+  /* ---------- Results ---------- */
+  .results-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .results-header .count {
+    font-size: 13px; color: var(--ink-faint);
+  }
+  .results-header .count strong { color: var(--ink); font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
     transform: translateY(-1px);
   }
-
-  /* Tags */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    border: 1px solid transparent;
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   }
-  .tag-amber { background: rgba(212,160,74,0.12); color: var(--accent); border-color: rgba(212,160,74,0.2); }
-  .tag-green { background: rgba(90,173,106,0.12); color: var(--green); border-color: rgba(90,173,106,0.2); }
-  .tag-blue { background: rgba(90,143,196,0.12); color: var(--blue); border-color: rgba(90,143,196,0.2); }
-  .tag-purple { background: rgba(154,124,196,0.12); color: var(--purple); border-color: rgba(154,124,196,0.2); }
-  .tag-teal { background: rgba(74,175,173,0.12); color: var(--teal); border-color: rgba(74,175,173,0.2); }
-  .tag-red { background: rgba(196,92,74,0.12); color: var(--red); border-color: rgba(196,92,74,0.2); }
-  .tag-dim { background: var(--bg-hover); color: var(--fg-muted); border-color: var(--border); }
+  .card-name {
+    font-family: var(--serif);
+    font-size: 19px; font-weight: 600;
+    color: var(--ink);
+  }
+  .card-domain {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--ink-faint); white-space: nowrap;
+  }
+  .card-tag {
+    font-size: 13.5px; color: var(--ink-soft); line-height: 1.5;
+  }
+  .card-caps {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px;
+  }
+  .cap-pill {
+    font-size: 11px; padding: 3px 8px;
+    background: var(--surface-2); border-radius: 999px;
+    color: var(--ink-soft); font-family: var(--mono);
+  }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 6px; font-size: 12px; color: var(--ink-faint);
+  }
+  .status-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--good); margin-right: 6px;
+  }
+  .status-dot.draft { background: var(--warn); }
+  .status-dot.planned { background: var(--ink-faint); }
 
-  /* Type icons */
-  .type-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .empty {
+    padding: 60px 20px; text-align: center; color: var(--ink-faint);
+    border: 1px dashed var(--line); border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  /* ---------- Detail Panel ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(560px, 100%);
+    background: var(--surface); z-index: 51;
+    transform: translateX(100%); transition: transform .25s ease;
+    overflow-y: auto; box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+  }
+  .panel.show { transform: translateX(0); }
+  .panel-head {
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--surface); z-index: 2;
+  }
+  .panel-close {
+    position: absolute; top: 18px; right: 18px;
+    background: transparent; border: none; cursor: pointer;
+    font-size: 22px; color: var(--ink-faint); line-height: 1;
+  }
+  .panel-close:hover { color: var(--ink); }
+  .panel-domain {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--ink-faint); margin-bottom: 4px;
+  }
+  .panel-name {
+    font-family: var(--serif); font-size: 28px; font-weight: 600;
+    margin: 0 0 6px;
+  }
+  .panel-tag { color: var(--ink-soft); font-size: 14px; }
+  .panel-body { padding: 22px 26px 40px; }
+  .panel-body h4 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--ink-faint); margin: 22px 0 8px; font-weight: 600;
+  }
+  .panel-body p { margin: 0 0 8px; color: var(--ink); }
+  .panel-body ul { margin: 0; padding-left: 18px; }
+  .panel-body li { margin-bottom: 4px; }
+  .panel-body a { color: var(--accent); text-decoration: none; word-break: break-word; }
+  .panel-body a:hover { text-decoration: underline; }
+  .panel-body code {
+    font-family: var(--mono); font-size: 12.5px;
+    background: var(--surface-2); padding: 2px 6px; border-radius: 4px;
+  }
+  .related-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .related-card {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px; cursor: pointer; background: var(--bg);
+    transition: border-color .12s;
+  }
+  .related-card:hover { border-color: var(--accent); }
+  .related-card .rn { font-family: var(--serif); font-weight: 600; font-size: 15px; }
+  .related-card .rd { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+  .spec-row {
+    display: flex; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px dashed var(--line);
     font-size: 13px;
-    flex-shrink: 0;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--ink-faint); }
+  .spec-row .v { color: var(--ink); font-family: var(--mono); font-size: 12px; }
+
+  .cap-map {
+    display: grid; gap: 6px; font-size: 13px;
+  }
+  .cap-map-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px;
+    padding: 6px 0; border-bottom: 1px dashed var(--line);
+  }
+  .cap-map-row:last-child { border-bottom: none; }
+  .cap-map-row .tools {
+    font-size: 11px; color: var(--ink-faint); font-family: var(--mono);
   }
 
-  /* Signal bars */
-  .signal-bar {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--bg-hover);
-    overflow: hidden;
+  /* ---------- LLM query bar ---------- */
+  .llm-bar {
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex; gap: 10px; align-items: center;
   }
-  .signal-fill {
-    height: 100%;
-    border-radius: 2px;
-    transition: width 0.6s ease;
+  .llm-bar input {
+    flex: 1; border: none; background: transparent; color: var(--ink);
+    font-family: var(--sans); font-size: 14px; outline: none;
   }
-
-  /* View transitions */
-  .view-panel { display: none; animation: fadeSlideIn 0.35s ease; }
-  .view-panel.active { display: block; }
-  @keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+  .llm-bar input::placeholder { color: var(--ink-faint); }
+  .llm-bar .badge {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--ink-faint); border: 1px solid var(--line);
+    padding: 3px 7px; border-radius: 4px;
   }
-
-  /* Explore grid */
-  .explore-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 14px;
-  }
-  .resource-card { padding: 18px; cursor: pointer; }
-  .resource-card .rc-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
-  .resource-card .rc-title { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--fg); }
-  .resource-card .rc-summary { font-size: 12.5px; color: var(--fg-muted); line-height: 1.55; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .resource-card .rc-meta { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--fg-dim); }
-  .resource-card .rc-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
-
-  /* Search view */
-  .search-input-wrap {
-    position: relative;
-    max-width: 640px;
-  }
-  .search-input-wrap input {
-    width: 100%;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px 14px 46px;
-    color: var(--fg);
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    transition: all 0.25s;
-  }
-  .search-input-wrap input::placeholder { color: var(--fg-dim); }
-  .search-input-wrap input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
-  }
-  .search-input-wrap .search-icon {
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--fg-dim);
-    font-size: 15px;
-  }
-  .search-input-wrap .search-kbd {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--bg-hover);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 2px 8px;
-    font-size: 11px;
-    color: var(--fg-dim);
-  }
-  .search-result-item {
-    display: flex;
-    gap: 16px;
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .search-result-item:hover { background: var(--bg-hover); }
-  .search-result-item:last-child { border-bottom: none; }
-  .relevance-score {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 5px;
-    white-space: nowrap;
+  .llm-bar .badge.live { color: var(--good); border-color: var(--good); }
+  .llm-hint {
+    font-size: 12px; color: var(--ink-faint); margin-top: 6px;
   }
 
-  /* Graph view */
-  .graph-canvas { width: 100%; height: 100%; position: relative; }
-  .graph-node {
-    position: absolute;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--fg);
-    z-index: 2;
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 20px 24px; text-align: center;
+    color: var(--ink-faint); font-size: 12px;
   }
-  .graph-node:hover { transform: scale(1.2); z-index: 5; }
-  .graph-node-label {
-    position: absolute;
-    white-space: nowrap;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--fg-muted);
-    pointer-events: none;
-  }
-  .graph-line {
-    position: absolute;
-    background: var(--border);
-    transform-origin: 0 0;
-    z-index: 1;
-    opacity: 0.5;
-  }
-
-  /* Detail view */
-  .detail-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
-  .detail-sidebar-section { margin-bottom: 24px; }
-  .detail-sidebar-section h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-dim); margin-bottom: 10px; font-weight: 700; }
-
-  /* Dashboard */
-  .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-  .stat-card { padding: 20px; }
-  .stat-card .stat-label { font-size: 12px; color: var(--fg-muted); font-weight: 500; margin-bottom: 6px; }
-  .stat-card .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
-  .stat-card .stat-change { font-size: 11.5px; margin-top: 4px; font-weight: 600; }
-
-  .activity-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .activity-item:last-child { border-bottom: none; }
-  .activity-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-top: 5px;
-    flex-shrink: 0;
-  }
-
-  .mini-bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 48px; }
-  .mini-bar {
-    width: 100%;
-    border-radius: 2px 2px 0 0;
-    transition: height 0.5s ease;
-    min-width: 6px;
-  }
-
-  /* Filter chips */
-  .filter-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--fg-muted);
-    transition: all 0.2s;
-  }
-  .filter-chip:hover { border-color: var(--border-light); color: var(--fg); background: var(--bg-hover); }
-  .filter-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-
-  /* Glow blob background */
-  .glow-blob {
-    position: fixed;
-    width: 500px;
-    height: 500px;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.035;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Pulse animation */
-  @keyframes pulse-ring {
-    0% { transform: scale(1); opacity: 0.6; }
-    100% { transform: scale(1.8); opacity: 0; }
-  }
-  .pulse-ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 2px solid var(--accent);
-    animation: pulse-ring 2s ease-out infinite;
-  }
-
-  /* Sort dropdown */
-  .sort-select {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 12px;
-    color: var(--fg-muted);
-    font-size: 12px;
-    font-family: inherit;
-    font-weight: 500;
-    outline: none;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a847a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    padding-right: 28px;
-  }
-
-  /* Toast notification */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-light);
-    border-radius: 10px;
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-    z-index: 100;
-    transform: translateY(100px);
-    opacity: 0;
-    transition: all 0.35s ease;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
 </style>
 </head>
 <body>
 
-<!-- Ambient glow blobs -->
-<div class="glow-blob" style="background: var(--accent); top: -200px; right: -100px;"></div>
-<div class="glow-blob" style="background: var(--teal); bottom: -200px; left: -100px;"></div>
-
-<div style="display:flex; height:100vh; position:relative; z-index:1;">
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div style="width:30px;height:30px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;">
-          <i class="fas fa-layer-group" style="font-size:13px;color:var(--bg);"></i>
-        </div>
-        <div>
-          <div style="font-size:15px;font-weight:800;letter-spacing:-0.02em;">Index</div>
-          <div class="mono" style="font-size:10px;color:var(--fg-dim);margin-top:1px;">v0.3.1</div>
-        </div>
-      </div>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="mark">Tool Index</span>
+      <span class="sub">Bremontix</span>
     </div>
+    <div class="search-wrap">
+      <span class="icon">⌕</span>
+      <input id="search" type="search" placeholder="Search tools by name, keyword, capability…" autocomplete="off" />
+    </div>
+    <div class="top-spacer"></div>
+    <button class="icon-btn" id="theme-toggle" title="Toggle theme">◐</button>
+  </div>
+</header>
 
-    <nav class="sidebar-nav">
-      <div style="padding:6px 14px 8px;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--fg-dim);font-weight:700;">Views</div>
-      <div class="nav-item active" data-view="explore" onclick="switchView('explore')">
-        <i class="fas fa-compass"></i> Explore
-        <span class="nav-badge">48</span>
-      </div>
-      <div class="nav-item" data-view="search" onclick="switchView('search')">
-        <i class="fas fa-magnifying-glass"></i> Query
-      </div>
-      <div class="nav-item" data-view="graph" onclick="switchView('graph')">
-        <i class="fas fa-diagram-project"></i> Topology
-      </div>
-      <div class="nav-item" data-view="detail" onclick="switchView('detail')">
-        <i class="fas fa-file-lines"></i> Resource
-      </div>
-      <div class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
-        <i class="fas fa-chart-bar"></i> Signals
-        <span class="nav-badge" style="background:rgba(90,173,106,0.15);color:var(--green);">3</span>
-      </div>
+<main>
+  <aside class="filters">
+    <h3>Domain</h3>
+    <div id="domain-filters"></div>
 
-      <div style="padding:18px 14px 8px;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--fg-dim);font-weight:700;">System</div>
-      <div class="nav-item" onclick="showToast('Schema editor coming soon')">
-        <i class="fas fa-code"></i> Schema
-      </div>
-      <div class="nav-item" onclick="showToast('Pipeline manager coming soon')">
-        <i class="fas fa-arrow-right-arrow-left"></i> Pipelines
-      </div>
-    </nav>
+    <h3>Capability</h3>
+    <div id="cap-filters"></div>
 
-    <div style="padding:16px 14px;border-top:1px solid var(--border);">
-      <div class="card" style="padding:14px;background:var(--accent-glow);border-color:rgba(212,160,74,0.15);">
-        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">Index Size</div>
-        <div style="font-size:11px;color:var(--fg-muted);line-height:1.5;">
-          48 resources across 12 topics<br>
-          <span class="mono" style="font-size:10px;color:var(--fg-dim);">Last synced 2m ago</span>
-        </div>
-        <div class="signal-bar" style="margin-top:10px;">
-          <div class="signal-fill" style="width:67%;background:var(--accent);"></div>
-        </div>
-      </div>
+    <h3>Status</h3>
+    <div id="status-filters"></div>
+
+    <h3>View</h3>
+    <div>
+      <button class="filter-chip" id="view-caps">Capability Map</button>
     </div>
   </aside>
 
-  <!-- Main Content -->
-  <div class="main-area">
+  <section>
+    <div class="llm-bar">
+      <input id="llm-query" type="text" placeholder="Ask in natural language: e.g., 'which tool helps me model belief systems?'" />
+      <span class="badge" id="llm-badge">LLM offline</span>
+      <button class="icon-btn" id="llm-send">Ask</button>
+    </div>
+    <div class="llm-hint" id="llm-hint">First iteration uses local keyword matching. Configure an OpenAI-compatible endpoint to enable semantic retrieval.</div>
 
-    <!-- ========== VIEW 1: EXPLORE ========== -->
-    <div id="view-explore" class="view-panel active">
-      <div class="view-header">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-          <div>
-            <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;">Explore</h1>
-            <p style="font-size:13px;color:var(--fg-muted);margin-top:2px;">Browse and navigate the indexed corpus by topic, type, or signal strength</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <select class="sort-select" id="exploreSort" onchange="renderExplore()">
-              <option value="signal">Sort by Signal</option>
-              <option value="recent">Sort by Recent</option>
-              <option value="alpha">Sort A-Z</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;" id="exploreFilters"></div>
-      </div>
-      <div class="view-body">
-        <div class="explore-grid" id="exploreGrid"></div>
-      </div>
+    <div class="results-header">
+      <div class="count" id="result-count"></div>
     </div>
 
-    <!-- ========== VIEW 2: QUERY ========== -->
-    <div id="view-search" class="view-panel">
-      <div class="view-header">
-        <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;">Query</h1>
-        <p style="font-size:13px;color:var(--fg-muted);margin-top:2px;">Semantic search across all indexed resources with relevance scoring</p>
-        <div class="search-input-wrap" style="margin-top:16px;">
-          <i class="fas fa-magnifying-glass search-icon"></i>
-          <input type="text" id="searchInput" placeholder="Search by topic, concept, or natural language..." oninput="performSearch()">
-          <span class="search-kbd">/</span>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
-          <div class="filter-chip" onclick="setSearch('embedding models')">embedding models</div>
-          <div class="filter-chip" onclick="setSearch('knowledge graphs')">knowledge graphs</div>
-          <div class="filter-chip" onclick="setSearch('data compression')">data compression</div>
-          <div class="filter-chip" onclick="setSearch('retrieval augmented generation')">retrieval augmented generation</div>
-        </div>
-      </div>
-      <div class="view-body">
-        <div id="searchResults" style="max-width:720px;"></div>
-      </div>
-    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
 
-    <!-- ========== VIEW 3: TOPOLOGY ========== -->
-    <div id="view-graph" class="view-panel">
-      <div class="view-header">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div>
-            <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;">Topology</h1>
-            <p style="font-size:13px;color:var(--fg-muted);margin-top:2px;">Topic cluster map showing semantic relationships between indexed resources</p>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <div class="filter-chip active" id="graphModeCluster" onclick="setGraphMode('cluster')">Clusters</div>
-            <div class="filter-chip" id="graphModeFlow" onclick="setGraphMode('flow')">Access Flow</div>
-          </div>
-        </div>
-      </div>
-      <div class="view-body" style="padding:16px 24px 24px;">
-        <div class="card" style="height:calc(100vh - 180px);position:relative;overflow:hidden;background:var(--bg-elevated);">
-          <canvas id="graphCanvas" style="width:100%;height:100%;"></canvas>
-          <!-- Legend -->
-          <div style="position:absolute;bottom:16px;left:16px;display:flex;gap:14px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span> ML/AI
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--teal);display:inline-block;"></span> Systems
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;"></span> Data
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--purple);display:inline-block;"></span> NLP
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block;"></span> Search
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg-muted);">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;"></span> Viz
-            </div>
-          </div>
-          <!-- Tooltip -->
-          <div id="graphTooltip" style="position:absolute;display:none;background:var(--bg-card);border:1px solid var(--border-light);border-radius:8px;padding:10px 14px;font-size:12px;pointer-events:none;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:220px;"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== VIEW 4: RESOURCE DETAIL ========== -->
-    <div id="view-detail" class="view-panel">
-      <div class="view-header">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="type-icon" style="background:rgba(90,173,106,0.15);color:var(--green);">
-            <i class="fas fa-file-code"></i>
-          </div>
-          <div>
-            <h1 style="font-size:20px;font-weight:800;letter-spacing:-0.03em;" id="detailTitle">Sentence Transformers</h1>
-            <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-              <span class="mono" style="font-size:11px;color:var(--fg-dim);">RES-0042</span>
-              <span style="color:var(--fg-dim);">·</span>
-              <a href="#" style="font-size:12px;color:var(--accent);text-decoration:none;" onclick="event.preventDefault();showToast('Opening external link...')">sbert.net</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="view-body">
-        <div class="detail-layout">
-          <div>
-            <!-- Summary -->
-            <div class="card" style="padding:22px;margin-bottom:16px;">
-              <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:10px;">Compressed Representation</h3>
-              <p style="font-size:14px;color:var(--fg-muted);line-height:1.7;">
-                A Python library for state-of-the-art text, image, and audio embeddings. Built on PyTorch and Transformers, it enables generating dense vector representations for semantic search, clustering, and information retrieval tasks with minimal boilerplate. Supports over 100 pre-trained models with cross-encoder re-ranking capabilities.
-              </p>
-            </div>
-
-            <!-- Embedding viz -->
-            <div class="card" style="padding:22px;margin-bottom:16px;">
-              <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:14px;">Embedding Vector Preview</h3>
-              <div class="mono" style="font-size:11px;color:var(--fg-dim);line-height:1.8;word-break:break-all;">
-                <span style="color:var(--accent);">[0.032</span>, <span style="color:var(--accent);">-0.118</span>, <span style="color:var(--green);">0.245</span>, <span style="color:var(--accent);">0.087</span>, <span style="color:var(--red);">-0.193</span>, <span style="color:var(--green);">0.156</span>, <span style="color:var(--fg-muted);">0.011</span>, <span style="color:var(--red);">-0.278</span>, <span style="color:var(--accent);">0.094</span>, <span style="color:var(--green);">0.201</span>, <span style="color:var(--red);">-0.165</span>, <span style="color:var(--fg-muted);">0.043</span>, <span style="color:var(--green);">0.178</span>, <span style="color:var(--accent);">0.065</span>, <span style="color:var(--red);">-0.221</span>, <span style="color:var(--green);">0.132</span><span style="color:var(--fg-dim);"> ... ]</span>
-                <div style="margin-top:10px;font-size:10px;color:var(--fg-dim);">384-dimensional · L2 normalized · Model: all-MiniLM-L6-v2</div>
-              </div>
-            </div>
-
-            <!-- Related resources -->
-            <div class="card" style="padding:22px;">
-              <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:14px;">Semantically Related</h3>
-              <div id="relatedResources"></div>
-            </div>
-          </div>
-
-          <!-- Right sidebar -->
-          <div>
-            <div class="card" style="padding:20px;">
-              <div class="detail-sidebar-section">
-                <h4>Type</h4>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="tag tag-green"><i class="fas fa-code" style="margin-right:4px;font-size:10px;"></i> Repository</span>
-                </div>
-              </div>
-              <div class="detail-sidebar-section">
-                <h4>Topics</h4>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                  <span class="tag tag-amber">Embeddings</span>
-                  <span class="tag tag-blue">Semantic Search</span>
-                  <span class="tag tag-purple">NLP</span>
-                  <span class="tag tag-green">PyTorch</span>
-                </div>
-              </div>
-              <div class="detail-sidebar-section">
-                <h4>Signals</h4>
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                  <div>
-                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                      <span style="color:var(--fg-muted);">Importance</span>
-                      <span class="mono" style="color:var(--accent);font-weight:600;">0.92</span>
-                    </div>
-                    <div class="signal-bar"><div class="signal-fill" style="width:92%;background:var(--accent);"></div></div>
-                  </div>
-                  <div>
-                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                      <span style="color:var(--fg-muted);">Frequency</span>
-                      <span class="mono" style="color:var(--green);font-weight:600;">0.78</span>
-                    </div>
-                    <div class="signal-bar"><div class="signal-fill" style="width:78%;background:var(--green);"></div></div>
-                  </div>
-                  <div>
-                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                      <span style="color:var(--fg-muted);">Rating</span>
-                      <span class="mono" style="color:var(--blue);font-weight:600;">0.85</span>
-                    </div>
-                    <div class="signal-bar"><div class="signal-fill" style="width:85%;background:var(--blue);"></div></div>
-                  </div>
-                </div>
-              </div>
-              <div class="detail-sidebar-section" style="margin-bottom:0;">
-                <h4>Timestamps</h4>
-                <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
-                  <div style="display:flex;justify-content:space-between;">
-                    <span style="color:var(--fg-dim);">Created</span>
-                    <span class="mono" style="color:var(--fg-muted);">2024-01-15</span>
-                  </div>
-                  <div style="display:flex;justify-content:space-between;">
-                    <span style="color:var(--fg-dim);">Last accessed</span>
-                    <span class="mono" style="color:var(--fg-muted);">2h ago</span>
-                  </div>
-                  <div style="display:flex;justify-content:space-between;">
-                    <span style="color:var(--fg-dim);">Access count</span>
-                    <span class="mono" style="color:var(--fg-muted);">47</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Actions -->
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button onclick="showToast('Opening resource...')" style="flex:1;padding:10px;border-radius:8px;background:var(--accent);color:var(--bg);font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Open Resource</button>
-              <button onclick="showToast('Copied ID to clipboard')" style="padding:10px 14px;border-radius:8px;background:var(--bg-card);color:var(--fg-muted);font-size:13px;border:1px solid var(--border);cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--border-light)';this.style.color='var(--fg)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--fg-muted)'"><i class="fas fa-copy"></i></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== VIEW 5: SIGNALS DASHBOARD ========== -->
-    <div id="view-dashboard" class="view-panel">
-      <div class="view-header">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div>
-            <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;">Signals</h1>
-            <p style="font-size:13px;color:var(--fg-muted);margin-top:2px;">Behavioral analytics and scoring insights across the index</p>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <div class="filter-chip active">7d</div>
-            <div class="filter-chip">30d</div>
-            <div class="filter-chip">90d</div>
-          </div>
-        </div>
-      </div>
-      <div class="view-body">
-        <!-- Stats -->
-        <div class="dash-stats">
-          <div class="card stat-card">
-            <div class="stat-label">Total Resources</div>
-            <div class="stat-value" style="color:var(--fg);">48</div>
-            <div class="stat-change" style="color:var(--green);"><i class="fas fa-arrow-up" style="font-size:9px;"></i> +6 this week</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Avg. Signal Score</div>
-            <div class="stat-value" style="color:var(--accent);">0.74</div>
-            <div class="stat-change" style="color:var(--green);"><i class="fas fa-arrow-up" style="font-size:9px;"></i> +0.03</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Queries Today</div>
-            <div class="stat-value" style="color:var(--teal);">23</div>
-            <div class="stat-change" style="color:var(--red);"><i class="fas fa-arrow-down" style="font-size:9px;"></i> -4 vs yesterday</div>
-          </div>
-          <div class="card stat-card">
-            <div class="stat-label">Coverage</div>
-            <div class="stat-value" style="color:var(--purple);">67%</div>
-            <div class="stat-change" style="color:var(--fg-dim);">12 topics mapped</div>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 360px;gap:16px;">
-          <!-- Access frequency chart -->
-          <div class="card" style="padding:22px;">
-            <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:16px;">Access Frequency (7 days)</h3>
-            <div id="freqChart" style="display:flex;align-items:flex-end;gap:6px;height:160px;"></div>
-            <div id="freqLabels" style="display:flex;gap:6px;margin-top:8px;"></div>
-          </div>
-
-          <!-- Top resources -->
-          <div class="card" style="padding:22px;">
-            <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:14px;">Top Resources by Signal</h3>
-            <div id="topResources"></div>
-          </div>
-        </div>
-
-        <!-- Activity + Topic distribution -->
-        <div style="display:grid;grid-template-columns:1fr 360px;gap:16px;margin-top:16px;">
-          <div class="card" style="padding:22px;">
-            <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:14px;">Recent Activity</h3>
-            <div id="activityFeed"></div>
-          </div>
-          <div class="card" style="padding:22px;">
-            <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--fg-dim);font-weight:700;margin-bottom:14px;">Topic Distribution</h3>
-            <div id="topicDist"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-head">
+    <button class="panel-close" id="panel-close" aria-label="Close">×</button>
+    <div class="panel-domain" id="p-domain"></div>
+    <h2 class="panel-name" id="p-name"></h2>
+    <div class="panel-tag" id="p-tag"></div>
   </div>
-</div>
+  <div class="panel-body" id="p-body"></div>
+</aside>
 
-<!-- Toast -->
-<div class="toast" id="toast">
-  <i class="fas fa-check-circle" style="color:var(--green);"></i>
-  <span id="toastMsg"></span>
-</div>
+<footer>
+  Tool Index · Iteration 1 · Hardcoded catalog · Designed for extensible backends (storage, ranking, LLM retrieval).
+</footer>
 
 <script>
-// ========== DATA ==========
-const resources = [
-  { id: 'RES-0001', title: 'Attention Is All You Need', url: 'arxiv.org/abs/1706.03762', type: 'article', topics: ['Transformers', 'Deep Learning', 'NLP'], summary: 'Foundational paper introducing the transformer architecture, replacing recurrence with self-attention mechanisms for sequence transduction tasks.', signal: { importance: 0.98, frequency: 0.95, rating: 0.97 }, created: '2023-06-10', accessed: '1h ago', accesses: 124 },
-  { id: 'RES-0002', title: 'Monocle — Personal Search Engine', url: 'thesephist.com/posts/monocle', type: 'article', topics: ['Search', 'Personal Tools', 'Indexing'], summary: 'Design and implementation of a personal search engine that indexes personal notes and browsing history for instant retrieval.', signal: { importance: 0.88, frequency: 0.82, rating: 0.90 }, created: '2024-02-05', accessed: '3h ago', accesses: 67 },
-  { id: 'RES-0003', title: 'FAISS — Facebook AI Similarity Search', url: 'github.com/facebookresearch/faiss', type: 'repo', topics: ['Vector Search', 'Similarity', 'Performance'], summary: 'Efficient library for clustering and searching dense vectors, supporting billion-scale indices with GPU acceleration.', signal: { importance: 0.91, frequency: 0.70, rating: 0.88 }, created: '2023-08-22', accessed: '5h ago', accesses: 53 },
-  { id: 'RES-0004', title: 'Sentence Transformers', url: 'sbert.net', type: 'repo', topics: ['Embeddings', 'Semantic Search', 'NLP'], summary: 'Python library for state-of-the-art text embeddings enabling semantic search, clustering, and information retrieval with minimal boilerplate.', signal: { importance: 0.92, frequency: 0.78, rating: 0.85 }, created: '2024-01-15', accessed: '2h ago', accesses: 47 },
-  { id: 'RES-0005', title: 'The Art of Feature Engineering', url: 'oreilly.com/library/view/feature-engineering/9781491953235', type: 'doc', topics: ['ML Engineering', 'Feature Extraction', 'Data Science'], summary: 'Comprehensive guide to transforming raw data into effective features for machine learning models, covering numerical, text, and image data.', signal: { importance: 0.75, frequency: 0.45, rating: 0.80 }, created: '2023-11-03', accessed: '2d ago', accesses: 21 },
-  { id: 'RES-0006', title: 'DuckDB — Analytical Database', url: 'duckdb.org', type: 'tool', topics: ['Analytics', 'SQL', 'Data Processing'], summary: 'In-process OLAP database management system designed for fast analytical workloads, with zero external dependencies and full SQL support.', signal: { importance: 0.86, frequency: 0.88, rating: 0.91 }, created: '2024-01-20', accessed: '30m ago', accesses: 89 },
-  { id: 'RES-0007', title: 'RAG — Retrieval Augmented Generation', url: 'arxiv.org/abs/2005.11401', type: 'article', topics: ['RAG', 'Retrieval', 'LLMs'], summary: 'Framework combining pre-trained parametric and non-parametric memory for language generation, reducing hallucination in large language models.', signal: { importance: 0.96, frequency: 0.93, rating: 0.95 }, created: '2023-07-18', accessed: '4h ago', accesses: 102 },
-  { id: 'RES-0008', title: 'Apache Lucene', url: 'lucene.apache.org', type: 'tool', topics: ['Search', 'Indexing', 'Full-Text'], summary: 'High-performance, full-featured text search engine library written in Java, powering Elasticsearch and Solr under the hood.', signal: { importance: 0.84, frequency: 0.52, rating: 0.82 }, created: '2023-09-12', accessed: '1w ago', accesses: 18 },
-  { id: 'RES-0009', title: 'Knowledge Graph Construction', url: 'link.springer.com/article/10.1007/s13748-017-0155-6', type: 'article', topics: ['Knowledge Graphs', 'NLP', 'Extraction'], summary: 'Survey of methods for automatically constructing knowledge graphs from unstructured text using NER, relation extraction, and entity linking.', signal: { importance: 0.79, frequency: 0.58, rating: 0.76 }, created: '2024-03-01', accessed: '4d ago', accesses: 29 },
-  { id: 'RES-0010', title: 'HNSW Algorithm', url: 'arxiv.org/abs/1603.09320', type: 'article', topics: ['Vector Search', 'Algorithms', 'Approximate NN'], summary: 'Hierarchical navigable small world graph algorithm for efficient approximate nearest neighbor search in high-dimensional spaces.', signal: { importance: 0.87, frequency: 0.65, rating: 0.83 }, created: '2023-10-28', accessed: '6h ago', accesses: 38 },
-  { id: 'RES-0011', title: 'Observable Plot', url: 'observablehq.com/plot', type: 'tool', topics: ['Visualization', 'JavaScript', 'Charts'], summary: 'JavaScript library for concise, declarative data visualization with a focus on exploratory analysis and publication-quality output.', signal: { importance: 0.72, frequency: 0.60, rating: 0.78 }, created: '2024-04-10', accessed: '12h ago', accesses: 31 },
-  { id: 'RES-0012', title: 'Data Compression Via Dimensionality Reduction', url: 'arxiv.org/abs/2205.13840', type: 'article', topics: ['Compression', 'Embeddings', 'Information Theory'], summary: 'Theoretical analysis of using dimensionality reduction as lossy compression for high-dimensional data, with bounds on reconstruction error.', signal: { importance: 0.68, frequency: 0.32, rating: 0.70 }, created: '2024-02-18', accessed: '2w ago', accesses: 12 },
-  { id: 'RES-0013', title: 'ChromaDB', url: 'github.com/chroma-core/chroma', type: 'repo', topics: ['Vector DB', 'Embeddings', 'AI Infrastructure'], summary: 'Open-source embedding database designed for building AI applications with semantic search, with built-in collection management.', signal: { importance: 0.83, frequency: 0.72, rating: 0.80 }, created: '2024-03-15', accessed: '8h ago', accesses: 42 },
-  { id: 'RES-0014', title: 'Cross-Encoders for Re-Ranking', url: 'sbert.net/examples/cross_encoder/README.html', type: 'doc', topics: ['Re-Ranking', 'Semantic Search', 'NLP'], summary: 'Documentation for using cross-encoder models to re-rank initial retrieval results, significantly improving search precision at moderate cost.', signal: { importance: 0.77, frequency: 0.55, rating: 0.74 }, created: '2024-01-28', accessed: '3d ago', accesses: 24 },
-  { id: 'RES-0015', title: 'The Bitter Lesson', url: 'arxiv.org/abs/1911.01530', type: 'article', topics: ['AI Philosophy', 'Scaling', 'Deep Learning'], summary: 'Sutton argues that general methods leveraging computation consistently outperform domain-specific human knowledge in AI research.', signal: { importance: 0.90, frequency: 0.68, rating: 0.92 }, created: '2023-12-05', accessed: '1d ago', accesses: 55 },
-  { id: 'RES-0016', title: 'LanceDB — Serverless Vector DB', url: 'lancedb.github.io/lancedb', type: 'tool', topics: ['Vector DB', 'Serverless', 'Analytics'], summary: 'Serverless vector database built on Lance columnar format, providing zero-copy vector search with native multi-modal support.', signal: { importance: 0.76, frequency: 0.48, rating: 0.73 }, created: '2024-04-22', accessed: '5d ago', accesses: 15 },
-  { id: 'RES-0017', title: 'BM25 vs Semantic Search', url: 'pinecone.io/learn/bm25-vs-semantic-search', type: 'article', topics: ['Search', 'BM25', 'Semantic Search'], summary: 'Comparative analysis of lexical BM25 and dense semantic search approaches, identifying when each strategy outperforms the other.', signal: { importance: 0.82, frequency: 0.74, rating: 0.81 }, created: '2024-02-10', accessed: '18h ago', accesses: 36 },
-  { id: 'RES-0018', title: 'UMAP — Dimensionality Reduction', url: 'github.com/lmcinnes/umap', type: 'repo', topics: ['Visualization', 'Dimensionality Reduction', 'Algorithms'], summary: 'Uniform Manifold Approximation and Projection for dimensionality reduction, preserving global structure better than t-SNE.', signal: { importance: 0.80, frequency: 0.56, rating: 0.79 }, created: '2023-11-20', accessed: '3d ago', accesses: 27 },
-  { id: 'RES-0019', title: 'Common Crawl Dataset', url: 'commoncrawl.org', type: 'dataset', topics: ['Web Data', 'Corpus', 'NLP'], summary: 'Open repository of web crawl data comprising petabytes of harvested web content, used extensively for training large language models.', signal: { importance: 0.85, frequency: 0.40, rating: 0.77 }, created: '2023-08-05', accessed: '1w ago', accesses: 14 },
-  { id: 'RES-0020', title: 'ColBERT — Late Interaction Model', url: 'github.com/stanford-futuredata/ColBERT', type: 'repo', topics: ['Search', 'Ranking', 'NLP'], summary: 'Neural ranking model using late interaction between query and document token embeddings for efficient yet expressive search.', signal: { importance: 0.81, frequency: 0.50, rating: 0.78 }, created: '2024-03-08', accessed: '6d ago', accesses: 19 },
+/* ============================================================
+   TOOL CATALOG (hardcoded — first iteration)
+   Replace descriptions/specs with authoritative content as available.
+   ============================================================ */
+const TOOLS = [
+  {
+    id: "epistemica",
+    name: "Epistemica",
+    url: "https://www.bremontix.xyz/toolbox/epistemica/",
+    domain: "epistemology",
+    category: "inquiry",
+    status: "active",
+    tagline: "Epistemological inquiry and knowledge-validation framework.",
+    description:
+      "Epistemica supports structured reasoning about knowledge: what counts as justified belief, how claims propagate through a system, and where epistemic fragility lives. It provides primitives for modeling agents, evidence, justification chains, and belief revision.",
+    capabilities: [
+      "knowledge validation",
+      "belief modeling",
+      "justification analysis",
+      "epistemic logic",
+      "claim propagation"
+    ],
+    tasks: [
+      "Audit the epistemic structure of an argument",
+      "Model belief revision under new evidence",
+      "Trace justification chains to root sources"
+    ],
+    inputs: ["claims", "evidence graph", "agent model"],
+    outputs: ["justification report", "fragility map", "belief-state diff"],
+    related: ["tecnica", "sociognosis", "bremontix-thesaurus"]
+  },
+  {
+    id: "tecnica",
+    name: "Tecnica",
+    url: "https://www.bremontix.xyz/toolbox/tecnica/",
+    domain: "methodology",
+    category: "technical",
+    status: "active",
+    tagline: "Technical and methodological instrumentation for systematic work.",
+    description:
+      "Tecnica is the methodological layer: patterns, procedures, and technical scaffolding for executing structured inquiries. It complements Epistemica by handling the 'how' — implementation paths, evaluation rubrics, and operational templates.",
+    capabilities: [
+      "method design",
+      "technical analysis",
+      "system architecture",
+      "evaluation rubrics",
+      "implementation patterns"
+    ],
+    tasks: [
+      "Select a method appropriate to an inquiry type",
+      "Generate an evaluation rubric",
+      "Draft a technical implementation path"
+    ],
+    inputs: ["problem statement", "constraints", "success criteria"],
+    outputs: ["method spec", "rubric", "architecture sketch"],
+    related: ["epistemica", "bremontix-ars"]
+  },
+  {
+    id: "sociognosis",
+    name: "Sociognosis",
+    url: "https://bremontix.xyz/lab/research/onto/",
+    domain: "social-ontology",
+    category: "research",
+    status: "active",
+    tagline: "Social ontology research — modeling collective entities and institutions.",
+    description:
+      "Sociognosis investigates the ontology of social reality: how collective entities, institutions, roles, and norms come into being and persist. It provides frameworks for mapping social structures and analyzing the constitutive rules that govern them.",
+    capabilities: [
+      "social modeling",
+      "ontological analysis",
+      "institutional mapping",
+      "constitutive-rule analysis",
+      "collective-behavior modeling"
+    ],
+    tasks: [
+      "Map the ontology of a given institution",
+      "Identify constitutive rules underlying a social practice",
+      "Model emergence of collective entities"
+    ],
+    inputs: ["social practice", "institutional description", "role inventory"],
+    outputs: ["ontology graph", "rule inventory", "structural analysis"],
+    related: ["epistemica", "bremontix-thesaurus"]
+  },
+  {
+    id: "bremontix-ars",
+    name: "Bremontix Ars",
+    url: "",
+    domain: "arts",
+    category: "creative",
+    status: "draft",
+    tagline: "Creative and aesthetic instrumentation. (Description pending.)",
+    description:
+      "Bremontix Ars addresses the artistic and creative dimension — synthesis, aesthetic analysis, generative composition, and the interplay between form and meaning. Detailed specification is pending; treat this entry as a placeholder.",
+    capabilities: [
+      "creative synthesis",
+      "aesthetic analysis",
+      "generative composition",
+      "form-meaning mapping"
+    ],
+    tasks: [
+      "Analyze the formal structure of a work",
+      "Generate compositional variants",
+      "Map aesthetic primitives"
+    ],
+    inputs: ["work or motif", "stylistic constraints"],
+    outputs: ["structural analysis", "compositional sketch"],
+    related: ["tecnica", "bremontix-thesaurus"]
+  },
+  {
+    id: "bremontix-thesaurus",
+    name: "Bremontix Thesaurus",
+    url: "",
+    domain: "lexicon",
+    category: "linguistic",
+    status: "draft",
+    tagline: "Lexical and conceptual indexing infrastructure. (Description pending.)",
+    description:
+      "Bremontix Thesaurus provides semantic and lexical infrastructure: terminology management, conceptual indexing, cross-domain term mapping, and controlled vocabularies. It underpins the other tools by ensuring terms carry stable, navigable meaning.",
+    capabilities: [
+      "semantic mapping",
+      "lexical analysis",
+      "terminology management",
+      "conceptual indexing",
+      "controlled vocabulary"
+    ],
+    tasks: [
+      "Resolve a term across domains",
+      "Build a controlled vocabulary for a subject",
+      "Index a corpus conceptually"
+    ],
+    inputs: ["terms", "corpus", "domain context"],
+    outputs: ["term mapping", "indexed corpus", "vocabulary spec"],
+    related: ["epistemica", "sociognosis", "bremontix-ars"]
+  }
 ];
 
-const topicColors = {
-  'Transformers': 'tag-amber', 'Deep Learning': 'tag-amber', 'ML Engineering': 'tag-amber', 'AI Philosophy': 'tag-amber', 'Scaling': 'tag-amber', 'LLMs': 'tag-amber',
-  'NLP': 'tag-purple', 'Embeddings': 'tag-purple', 'Extraction': 'tag-purple', 'Re-Ranking': 'tag-purple', 'Ranking': 'tag-purple',
-  'Search': 'tag-blue', 'Semantic Search': 'tag-blue', 'Full-Text': 'tag-blue', 'BM25': 'tag-blue', 'Indexing': 'tag-blue', 'Retrieval': 'tag-blue',
-  'RAG': 'tag-teal', 'Vector Search': 'tag-teal', 'Similarity': 'tag-teal', 'Vector DB': 'tag-teal', 'AI Infrastructure': 'tag-teal', 'Approximate NN': 'tag-teal', 'Serverless': 'tag-teal',
-  'Data Science': 'tag-green', 'Feature Extraction': 'tag-green', 'Analytics': 'tag-green', 'SQL': 'tag-green', 'Data Processing': 'tag-green', 'PyTorch': 'tag-green',
-  'Knowledge Graphs': 'tag-red', 'Web Data': 'tag-red', 'Corpus': 'tag-red',
-  'Visualization': 'tag-dim', 'JavaScript': 'tag-dim', 'Charts': 'tag-dim', 'Dimensionality Reduction': 'tag-dim', 'Algorithms': 'tag-dim', 'Performance': 'tag-dim', 'Information Theory': 'tag-dim', 'Compression': 'tag-dim', 'Personal Tools': 'tag-dim',
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  query: "",
+  domain: null,
+  capability: null,
+  status: null,
+  view: "grid", // or "caps"
+  selected: null
 };
 
-const typeIcons = {
-  article: { icon: 'fa-file-lines', bg: 'rgba(212,160,74,0.15)', color: 'var(--accent)' },
-  repo: { icon: 'fa-code-branch', bg: 'rgba(90,173,106,0.15)', color: 'var(--green)' },
-  doc: { icon: 'fa-book', bg: 'rgba(154,124,196,0.15)', color: 'var(--purple)' },
-  dataset: { icon: 'fa-database', bg: 'rgba(196,92,74,0.15)', color: 'var(--red)' },
-  tool: { icon: 'fa-wrench', bg: 'rgba(74,175,173,0.15)', color: 'var(--teal)' },
-};
+/* ============================================================
+   DERIVED INDEXES
+   ============================================================ */
+const byId = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 
-let activeExploreFilter = 'all';
-let graphAnimFrame;
+const allDomains = [...new Set(TOOLS.map(t => t.domain))].sort();
+const allCaps    = [...new Set(TOOLS.flatMap(t => t.capabilities))].sort();
+const allStatus  = [...new Set(TOOLS.map(t => t.status))].sort();
 
-// ========== VIEW SWITCHING ==========
-function switchView(view) {
-  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
-  document.querySelector(`.nav-item[data-view="${view}"]`).classList.add('active');
+const capabilityMap = {};
+allCaps.forEach(c => {
+  capabilityMap[c] = TOOLS.filter(t => t.capabilities.includes(c)).map(t => t.id);
+});
 
-  if (view === 'graph') initGraph();
-  if (view === 'dashboard') animateDashBars();
+/* ============================================================
+   RENDER: FILTERS
+   ============================================================ */
+function renderFilters() {
+  const df = document.getElementById("domain-filters");
+  df.innerHTML = "";
+  const allBtn = chip("all", "All", TOOLS.length, state.domain === null, () => {
+    state.domain = null; renderFilters(); renderResults();
+  });
+  df.appendChild(allBtn);
+  allDomains.forEach(d => {
+    const n = TOOLS.filter(t => t.domain === d).length;
+    df.appendChild(chip("dom", d, n, state.domain === d, () => {
+      state.domain = (state.domain === d) ? null : d;
+      renderFilters(); renderResults();
+    }));
+  });
+
+  const cf = document.getElementById("cap-filters");
+  cf.innerHTML = "";
+  allCaps.forEach(c => {
+    const n = capabilityMap[c].length;
+    cf.appendChild(chip("cap", c, n, state.capability === c, () => {
+      state.capability = (state.capability === c) ? null : c;
+      renderFilters(); renderResults();
+    }));
+  });
+
+  const sf = document.getElementById("status-filters");
+  sf.innerHTML = "";
+  allStatus.forEach(s => {
+    const n = TOOLS.filter(t => t.status === s).length;
+    sf.appendChild(chip("st", s, n, state.status === s, () => {
+      state.status = (state.status === s) ? null : s;
+      renderFilters(); renderResults();
+    }));
+  });
 }
 
-// ========== TOAST ==========
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  document.getElementById('toastMsg').textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+function chip(kind, label, count, active, onClick) {
+  const b = document.createElement("button");
+  b.className = "filter-chip" + (active ? " active" : "");
+  b.innerHTML = `<span>${label}</span><span class="count">${count}</span>`;
+  b.onclick = onClick;
+  return b;
 }
 
-// ========== EXPLORE VIEW ==========
-function getExploreFilters() {
-  const types = [...new Set(resources.map(r => r.type))];
-  const all = ['all', ...types];
-  return all;
+/* ============================================================
+   RENDER: RESULTS
+   ============================================================ */
+function matches(tool, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  const hay = [
+    tool.name, tool.tagline, tool.description,
+    tool.domain, tool.category,
+    ...tool.capabilities, ...tool.tasks
+  ].join(" ").toLowerCase();
+  return hay.includes(q);
 }
 
-function renderExploreFilters() {
-  const container = document.getElementById('exploreFilters');
-  const filters = getExploreFilters();
-  container.innerHTML = filters.map(f => {
-    const label = f === 'all' ? 'All Types' : f.charAt(0).toUpperCase() + f.slice(1) + 's';
-    const count = f === 'all' ? resources.length : resources.filter(r => r.type === f).length;
-    return `<div class="filter-chip ${f === activeExploreFilter ? 'active' : ''}" onclick="setExploreFilter('${f}')">${label} <span style="opacity:0.6">${count}</span></div>`;
-  }).join('');
+function filteredTools() {
+  return TOOLS.filter(t => {
+    if (state.domain && t.domain !== state.domain) return false;
+    if (state.capability && !t.capabilities.includes(state.capability)) return false;
+    if (state.status && t.status !== state.status) return false;
+    if (!matches(t, state.query)) return false;
+    return true;
+  });
 }
 
-function setExploreFilter(f) {
-  activeExploreFilter = f;
-  renderExploreFilters();
-  renderExplore();
-}
+function renderResults() {
+  const grid = document.getElementById("grid");
+  const countEl = document.getElementById("result-count");
 
-function renderExplore() {
-  const grid = document.getElementById('exploreGrid');
-  let items = activeExploreFilter === 'all' ? [...resources] : resources.filter(r => r.type === activeExploreFilter);
-  const sort = document.getElementById('exploreSort').value;
-  if (sort === 'signal') items.sort((a, b) => (b.signal.importance + b.signal.frequency) / 2 - (a.signal.importance + a.signal.frequency) / 2);
-  else if (sort === 'recent') items.sort((a, b) => new Date(b.created) - new Date(a.created));
-  else if (sort === 'alpha') items.sort((a, b) => a.title.localeCompare(b.title));
-
-  grid.innerHTML = items.map(r => {
-    const ti = typeIcons[r.type];
-    const avgSignal = ((r.signal.importance + r.signal.frequency + r.signal.rating) / 3);
-    const tags = r.topics.map(t => `<span class="tag ${topicColors[t] || 'tag-dim'}">${t}</span>`).join('');
-    return `
-      <div class="card card-interactive resource-card" onclick="openDetail('${r.id}')">
-        <div class="rc-top">
-          <div class="type-icon" style="background:${ti.bg};color:${ti.color};"><i class="fas ${ti.icon}"></i></div>
-          <div style="flex:1;min-width:0;">
-            <div class="rc-title">${r.title}</div>
-            <div class="mono" style="font-size:10px;color:var(--fg-dim);margin-top:2px;">${r.id}</div>
-          </div>
-          <div class="mono" style="font-size:12px;font-weight:600;color:${avgSignal > 0.85 ? 'var(--accent)' : avgSignal > 0.7 ? 'var(--green)' : 'var(--fg-dim)'};">${avgSignal.toFixed(2)}</div>
-        </div>
-        <div class="rc-summary">${r.summary}</div>
-        <div class="rc-tags">${tags}</div>
-        <div class="rc-meta">
-          <span><i class="fas fa-clock" style="margin-right:3px;"></i>${r.accessed}</span>
-          <span><i class="fas fa-arrow-pointer" style="margin-right:3px;"></i>${r.accesses}x</span>
-          <span style="margin-left:auto;text-transform:capitalize;">${r.type}</span>
-        </div>
-      </div>`;
-  }).join('');
-}
-
-function openDetail(id) {
-  const r = resources.find(x => x.id === id);
-  if (!r) return;
-  const ti = typeIcons[r.type];
-  document.getElementById('detailTitle').textContent = r.title;
-  document.querySelector('#view-detail .view-header .type-icon').style.background = ti.bg;
-  document.querySelector('#view-detail .view-header .type-icon').style.color = ti.color;
-  document.querySelector('#view-detail .view-header .type-icon i').className = 'fas ' + ti.icon;
-
-  // Related (top 5 by cosine-like similarity - just use topic overlap)
-  const related = resources.filter(x => x.id !== id).map(x => {
-    const overlap = x.topics.filter(t => r.topics.includes(t)).length;
-    return { ...x, overlap };
-  }).sort((a, b) => b.overlap - a.overlap).slice(0, 5);
-
-  document.getElementById('relatedResources').innerHTML = related.map(rel => {
-    const rti = typeIcons[rel.type];
-    const relAvg = ((rel.signal.importance + rel.signal.frequency + rel.signal.rating) / 3);
-    return `
-      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openDetail('${rel.id}')" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
-        <div class="type-icon" style="background:${rti.bg};color:${rti.color};width:28px;height:28px;border-radius:6px;font-size:11px;"><i class="fas ${rti.icon}"></i></div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${rel.title}</div>
-          <div style="font-size:11px;color:var(--fg-dim);">${rel.overlap} shared topic${rel.overlap !== 1 ? 's' : ''}</div>
-        </div>
-        <div class="mono" style="font-size:11px;color:var(--fg-dim);">${relAvg.toFixed(2)}</div>
-      </div>`;
-  }).join('');
-
-  switchView('detail');
-}
-
-// ========== SEARCH VIEW ==========
-function setSearch(q) {
-  document.getElementById('searchInput').value = q;
-  performSearch();
-}
-
-function performSearch() {
-  const q = document.getElementById('searchInput').value.toLowerCase().trim();
-  const container = document.getElementById('searchResults');
-
-  if (!q) {
-    container.innerHTML = `
-      <div style="text-align:center;padding:60px 0;color:var(--fg-dim);">
-        <i class="fas fa-magnifying-glass" style="font-size:32px;margin-bottom:12px;display:block;opacity:0.3;"></i>
-        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Start typing to search</div>
-        <div style="font-size:12px;">Semantic matching across titles, summaries, and topic labels</div>
-      </div>`;
+  if (state.view === "caps") {
+    renderCapabilityMap(grid, countEl);
     return;
   }
 
-  // Simple scoring: topic match > title match > summary match
-  const scored = resources.map(r => {
+  const list = filteredTools();
+  countEl.innerHTML = `<strong>${list.length}</strong> tool${list.length === 1 ? "" : "s"} found`;
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty">No tools match the current filters.</div>`;
+    return;
+  }
+
+  grid.innerHTML = "";
+  grid.style.display = "grid";
+  list.forEach(t => grid.appendChild(card(t)));
+}
+
+function card(t) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.onclick = () => openPanel(t.id);
+  const statusClass = t.status === "active" ? "" :
+                      t.status === "draft" ? "draft" : "planned";
+  el.innerHTML = `
+    <div class="card-head">
+      <div class="card-name">${t.name}</div>
+      <div class="card-domain">${t.domain}</div>
+    </div>
+    <div class="card-tag">${t.tagline}</div>
+    <div class="card-caps">
+      ${t.capabilities.slice(0,4).map(c => `<span class="cap-pill">${c}</span>`).join("")}
+      ${t.capabilities.length > 4 ? `<span class="cap-pill">+${t.capabilities.length-4}</span>` : ""}
+    </div>
+    <div class="card-foot">
+      <span><span class="status-dot ${statusClass}"></span>${t.status}</span>
+      <span>${t.related.length} related</span>
+    </div>
+  `;
+  return el;
+}
+
+function renderCapabilityMap(container, countEl) {
+  countEl.innerHTML = `<strong>${allCaps.length}</strong> capabilities across <strong>${TOOLS.length}</strong> tools`;
+  container.classList.add("grid");
+  container.style.display = "block";
+  container.innerHTML = `<div class="cap-map">` +
+    allCaps.map(c => {
+      const tools = capabilityMap[c].map(id => byId[id].name).join(", ");
+      return `<div class="cap-map-row">
+        <div><strong>${c}</strong></div>
+        <div class="tools">${tools}</div>
+      </div>`;
+    }).join("") + `</div>`;
+}
+
+/* ============================================================
+   DETAIL PANEL
+   ============================================================ */
+function openPanel(id) {
+  const t = byId[id];
+  if (!t) return;
+  state.selected = id;
+
+  document.getElementById("p-domain").textContent = `${t.domain} · ${t.category}`;
+  document.getElementById("p-name").textContent = t.name;
+  document.getElementById("p-tag").textContent = t.tagline;
+
+  const body = document.getElementById("p-body");
+  const statusClass = t.status === "active" ? "" :
+                      t.status === "draft" ? "draft" : "planned";
+  body.innerHTML = `
+    <p>${t.description}</p>
+
+    <h4>Location</h4>
+    <p>${t.url
+      ? `<a href="${t.url}" target="_blank" rel="noopener">${t.url}</a>`
+      : `<em style="color:var(--ink-faint)">URL not yet published</em>`}</p>
+
+    <h4>Capabilities</h4>
+    <ul>${t.capabilities.map(c => `<li><code>${c}</code></li>`).join("")}</ul>
+
+    <h4>Supported Tasks</h4>
+    <ul>${t.tasks.map(x => `<li>${x}</li>`).join("")}</ul>
+
+    <h4>Inputs</h4>
+    <p>${t.inputs.map(i => `<code>${i}</code>`).join(" · ")}</p>
+
+    <h4>Outputs</h4>
+    <p>${t.outputs.map(o => `<code>${o}</code>`).join(" · ")}</p>
+
+    <h4>Specifications</h4>
+    <div class="spec-row"><span class="k">ID</span><span class="v">${t.id}</span></div>
+    <div class="spec-row"><span class="k">Domain</span><span class="v">${t.domain}</span></div>
+    <div class="spec-row"><span class="k">Category</span><span class="v">${t.category}</span></div>
+    <div class="spec-row"><span class="k">Status</span><span class="v"><span class="status-dot ${statusClass}"></span>${t.status}</span></div>
+    <div class="spec-row"><span class="k">Related</span><span class="v">${t.related.length}</span></div>
+
+    <h4>Related & Complementary Tools</h4>
+    <div class="related-grid">
+      ${t.related.map(rid => {
+        const r = byId[rid];
+        if (!r) return `<div class="related-card"><div class="rn">${rid}</div><div class="rd">unresolved</div></div>`;
+        return `<div class="related-card" data-id="${rid}">
+          <div class="rn">${r.name}</div>
+          <div class="rd">${r.domain} · ${r.tagline.slice(0,60)}</div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <h4>Contribution to Capabilities</h4>
+    <p style="color:var(--ink-soft);font-size:13px">
+      ${t.name} contributes ${t.capabilities.length} capabilities to the index
+      and is referenced by ${TOOLS.filter(x => x.related.includes(t.id)).length}
+      other tool${TOOLS.filter(x => x.related.includes(t.id)).length === 1 ? "" : "s"}.
+    </p>
+  `;
+
+  body.querySelectorAll(".related-card[data-id]").forEach(el => {
+    el.onclick = () => openPanel(el.dataset.id);
+  });
+
+  document.getElementById("overlay").classList.add("show");
+  document.getElementById("panel").classList.add("show");
+  document.getElementById("panel").setAttribute("aria-hidden", "false");
+}
+
+function closePanel() {
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("panel").classList.remove("show");
+  document.getElementById("panel").setAttribute("aria-hidden", "true");
+  state.selected = null;
+}
+
+/* ============================================================
+   LLM QUERY (placeholder for OpenAI-compatible backend)
+   ============================================================ */
+async function llmQuery(q) {
+  // First iteration: local heuristic ranking.
+  // To enable real LLM retrieval, set window.LLM_ENDPOINT and window.LLM_KEY.
+  if (!q || !q.trim()) return;
+  const endpoint = window.LLM_ENDPOINT;
+  if (endpoint) {
+    document.getElementById("llm-badge").textContent = "LLM querying…";
+    document.getElementById("llm-badge").classList.add("live");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(window.LLM_KEY ? { "Authorization": `Bearer ${window.LLM_KEY}` } : {})
+        },
+        body: JSON.stringify({
+          model: window.LLM_MODEL || "gpt-4o-mini",
+          messages: [
+            { role: "system", content: "Given a user query about tools, return a JSON array of tool IDs ranked by relevance. Available tools: " + TOOLS.map(t => `${t.id}: ${t.tagline} (capabilities: ${t.capabilities.join(", ")})`).join("; ") },
+            { role: "user", content: q }
+          ],
+          temperature: 0.2
+        })
+      });
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || "";
+      const ids = JSON.parse(text.match(/\[.*\]/s)?.[0] || "[]");
+      const ranked = ids.map(id => byId[id]).filter(Boolean);
+      renderLLMResult(ranked, q);
+    } catch (e) {
+      renderLLMResult(localRank(q), q, "(LLM endpoint unreachable — fell back to local matching)");
+    } finally {
+      document.getElementById("llm-badge").textContent = "LLM live";
+    }
+  } else {
+    renderLLMResult(localRank(q), q, "(local keyword match — configure window.LLM_ENDPOINT for semantic retrieval)");
+  }
+}
+
+function localRank(q) {
+  const ql = q.toLowerCase();
+  return TOOLS.map(t => {
     let score = 0;
-    const qWords = q.split(/\s+/);
-    // Topic exact match
-    r.topics.forEach(t => { if (t.toLowerCase().includes(q) || q.includes(t.toLowerCase())) score += 10; });
-    // Title match
-    if (r.title.toLowerCase().includes(q)) score += 8;
-    qWords.forEach(w => { if (r.title.toLowerCase().includes(w)) score += 2; });
-    // Summary match
-    qWords.forEach(w => { if (r.summary.toLowerCase().includes(w)) score += 1; });
-    return { ...r, score };
-  }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+    if (t.name.toLowerCase().includes(ql)) score += 5;
+    t.capabilities.forEach(c => { if (c.includes(ql) || ql.includes(c)) score += 3; });
+    if (t.description.toLowerCase().includes(ql)) score += 2;
+    if (t.tagline.toLowerCase().includes(ql)) score += 2;
+    t.tasks.forEach(x => { if (x.toLowerCase().includes(ql)) score += 1; });
+    return { t, score };
+  }).filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.t);
+}
 
-  if (scored.length === 0) {
-    container.innerHTML = `
-      <div style="text-align:center;padding:60px 0;color:var(--fg-dim);">
-        <i class="fas fa-ghost" style="font-size:32px;margin-bottom:12px;display:block;opacity:0.3;"></i>
-        <div style="font-size:14px;font-weight:600;">No results found</div>
-        <div style="font-size:12px;">Try different keywords or broader terms</div>
-      </div>`;
+function renderLLMResult(ranked, q, note) {
+  const hint = document.getElementById("llm-hint");
+  if (ranked.length === 0) {
+    hint.innerHTML = `No tools matched “${escapeHTML(q)}”. ${note || ""}`;
     return;
   }
-
-  const maxScore = scored[0].score;
-  container.innerHTML = `
-    <div style="font-size:12px;color:var(--fg-dim);margin-bottom:12px;">${scored.length} result${scored.length !== 1 ? 's' : ''} for "${q}"</div>
-    <div class="card" style="overflow:hidden;">
-      ${scored.map(r => {
-        const ti = typeIcons[r.type];
-        const relevance = r.score / maxScore;
-        const relColor = relevance > 0.7 ? 'var(--accent)' : relevance > 0.4 ? 'var(--green)' : 'var(--fg-dim)';
-        const relBg = relevance > 0.7 ? 'rgba(212,160,74,0.12)' : relevance > 0.4 ? 'rgba(90,173,106,0.12)' : 'var(--bg-hover)';
-        const tags = r.topics.map(t => `<span class="tag ${topicColors[t] || 'tag-dim'}" style="font-size:10px;padding:2px 7px;">${t}</span>`).join('');
-        // Highlight matching parts
-        let titleHtml = r.title;
-        const idx = r.title.toLowerCase().indexOf(q);
-        if (idx >= 0) {
-          titleHtml = r.title.slice(0, idx) + `<span style="color:var(--accent);font-weight:800;">${r.title.slice(idx, idx + q.length)}</span>` + r.title.slice(idx + q.length);
-        }
-        return `
-          <div class="search-result-item" onclick="openDetail('${r.id}')">
-            <div class="type-icon" style="background:${ti.bg};color:${ti.color};margin-top:2px;"><i class="fas ${ti.icon}"></i></div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">${titleHtml}</div>
-              <div style="font-size:12.5px;color:var(--fg-muted);line-height:1.5;margin-bottom:8px;">${r.summary}</div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                ${tags}
-                <span class="mono" style="font-size:10px;color:var(--fg-dim);margin-left:auto;">${r.type}</span>
-              </div>
-            </div>
-            <div class="relevance-score" style="background:${relBg};color:${relColor};">${Math.round(relevance * 100)}%</div>
-          </div>`;
-      }).join('')}
-    </div>`;
+  hint.innerHTML = `For “${escapeHTML(q)}”, the most relevant tools appear to be:
+    <strong>${ranked.map(t => t.name).join(", ")}</strong>. ${note || ""}`;
+  // open the top-ranked panel
+  openPanel(ranked[0].id);
 }
 
-// ========== GRAPH VIEW ==========
-const clusterData = [
-  { name: 'Transformers', x: 0.18, y: 0.25, r: 38, color: 'var(--accent)', count: 3 },
-  { name: 'Semantic Search', x: 0.45, y: 0.20, r: 34, color: 'var(--blue)', count: 4 },
-  { name: 'Vector DB', x: 0.70, y: 0.35, r: 30, color: 'var(--teal)', count: 3 },
-  { name: 'NLP', x: 0.30, y: 0.55, r: 32, color: 'var(--purple)', count: 4 },
-  { name: 'Knowledge Graphs', x: 0.55, y: 0.60, r: 22, color: 'var(--red)', count: 1 },
-  { name: 'Visualization', x: 0.82, y: 0.18, r: 20, color: 'var(--fg-dim)', count: 2 },
-  { name: 'Data Processing', x: 0.15, y: 0.75, r: 26, color: 'var(--green)', count: 2 },
-  { name: 'RAG', x: 0.52, y: 0.42, r: 28, color: 'var(--teal)', count: 1 },
-  { name: 'Algorithms', x: 0.75, y: 0.62, r: 24, color: 'var(--fg-dim)', count: 2 },
-  { name: 'LLMs', x: 0.35, y: 0.35, r: 22, color: 'var(--accent)', count: 2 },
-  { name: 'Web Data', x: 0.88, y: 0.50, r: 18, color: 'var(--red)', count: 1 },
-  { name: 'Retrieval', x: 0.60, y: 0.28, r: 24, color: 'var(--blue)', count: 2 },
-];
-const edges = [
-  [0, 3], [0, 9], [1, 9], [1, 11], [2, 11], [3, 4], [3, 6], [4, 8], [5, 8],
-  [6, 7], [7, 1], [7, 9], [9, 3], [10, 6], [2, 5], [8, 10], [11, 7], [0, 1], [1, 2]
-];
-
-function setGraphMode(mode) {
-  document.getElementById('graphModeCluster').classList.toggle('active', mode === 'cluster');
-  document.getElementById('graphModeFlow').classList.toggle('active', mode === 'flow');
-  initGraph(mode);
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-function initGraph(mode = 'cluster') {
-  if (graphAnimFrame) cancelAnimationFrame(graphAnimFrame);
-  const canvas = document.getElementById('graphCanvas');
-  const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width * window.devicePixelRatio;
-  canvas.height = rect.height * window.devicePixelRatio;
-  canvas.style.width = rect.width + 'px';
-  canvas.style.height = rect.height + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-  const W = rect.width, H = rect.height;
-
-  // Animated nodes with gentle floating
-  const nodes = clusterData.map((c, i) => ({
-    ...c,
-    px: c.x * W,
-    py: c.y * H,
-    ox: 0, oy: 0,
-    phase: Math.random() * Math.PI * 2,
-    speed: 0.3 + Math.random() * 0.4,
-    amp: 3 + Math.random() * 5,
-  }));
-
-  let hoveredNode = null;
-  canvas.onmousemove = (e) => {
-    const cr = canvas.getBoundingClientRect();
-    const mx = e.clientX - cr.left, my = e.clientY - cr.top;
-    hoveredNode = null;
-    const tooltip = document.getElementById('graphTooltip');
-    for (const n of nodes) {
-      const dx = mx - (n.px + n.ox), dy = my - (n.py + n.oy);
-      if (Math.sqrt(dx * dx + dy * dy) < n.r + 8) {
-        hoveredNode = n;
-        tooltip.style.display = 'block';
-        tooltip.style.left = (mx + 16) + 'px';
-        tooltip.style.top = (my - 10) + 'px';
-        tooltip.innerHTML = `<div style="font-weight:700;color:var(--fg);margin-bottom:3px;">${n.name}</div><div style="color:var(--fg-muted);">${n.count} resource${n.count !== 1 ? 's' : ''}</div>`;
-        canvas.style.cursor = 'pointer';
-        break;
-      }
-    }
-    if (!hoveredNode) {
-      tooltip.style.display = 'none';
-      canvas.style.cursor = 'default';
-    }
-  };
-  canvas.onmouseleave = () => {
-    hoveredNode = null;
-    document.getElementById('graphTooltip').style.display = 'none';
-  };
-  canvas.onclick = () => {
-    if (hoveredNode) showToast(`Viewing ${hoveredNode.name} cluster (${hoveredNode.count} resources)`);
-  };
-
-  const rawColors = {
-    'var(--accent)': '#d4a04a',
-    'var(--blue)': '#5a8fc4',
-    'var(--teal)': '#4aafad',
-    'var(--purple)': '#9a7cc4',
-    'var(--red)': '#c45c4a',
-    'var(--green)': '#5aad6a',
-    'var(--fg-dim)': '#5a5650',
-  };
-
-  function draw(time) {
-    ctx.clearRect(0, 0, W, H);
-    const t = time / 1000;
-
-    // Animate node positions
-    nodes.forEach(n => {
-      n.ox = Math.sin(t * n.speed + n.phase) * n.amp;
-      n.oy = Math.cos(t * n.speed * 0.7 + n.phase + 1) * n.amp;
-    });
-
-    // Draw edges
-    edges.forEach(([a, b]) => {
-      const na = nodes[a], nb = nodes[b];
-      const isHighlighted = hoveredNode && (hoveredNode === na || hoveredNode === nb);
-      ctx.beginPath();
-      ctx.moveTo(na.px + na.ox, na.py + na.oy);
-      ctx.lineTo(nb.px + nb.ox, nb.py + nb.oy);
-      ctx.strokeStyle = isHighlighted ? (rawColors[na.color] || '#5a5650') : '#2a2724';
-      ctx.lineWidth = isHighlighted ? 2 : 1;
-      ctx.globalAlpha = isHighlighted ? 0.7 : 0.35;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    });
-
-    // Draw nodes
-    nodes.forEach(n => {
-      const isHovered = hoveredNode === n;
-      const isConnected = hoveredNode && edges.some(([a, b]) => (nodes[a] === hoveredNode && nodes[b] === n) || (nodes[b] === hoveredNode && nodes[a] === n));
-      const dimmed = hoveredNode && !isHovered && !isConnected;
-      const color = rawColors[n.color] || '#5a5650';
-
-      // Glow
-      if (isHovered) {
-        const grad = ctx.createRadialGradient(n.px + n.ox, n.py + n.oy, 0, n.px + n.ox, n.py + n.oy, n.r * 2);
-        grad.addColorStop(0, color + '33');
-        grad.addColorStop(1, color + '00');
-        ctx.beginPath();
-        ctx.arc(n.px + n.ox, n.py + n.oy, n.r * 2, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-      }
-
-      // Circle
-      ctx.beginPath();
-      ctx.arc(n.px + n.ox, n.py + n.oy, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = isHovered ? color + '40' : color + '20';
-      ctx.fill();
-      ctx.strokeStyle = isHovered ? color : color + '60';
-      ctx.lineWidth = isHovered ? 2 : 1;
-      ctx.globalAlpha = dimmed ? 0.25 : 1;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      // Label
-      ctx.font = `${isHovered ? '700' : '600'} ${isHovered ? 12 : 11}px 'DM Sans', sans-serif`;
-      ctx.fillStyle = dimmed ? '#5a565060' : (isHovered ? '#e8e4de' : '#8a847a');
-      ctx.textAlign = 'center';
-      ctx.fillText(n.name, n.px + n.ox, n.py + n.oy + n.r + 16);
-
-      // Count badge
-      ctx.font = "700 10px 'JetBrains Mono', monospace";
-      ctx.fillStyle = dimmed ? '#5a565060' : color;
-      ctx.fillText(n.count, n.px + n.ox, n.py + n.oy + 4);
-    });
-
-    graphAnimFrame = requestAnimationFrame(draw);
-  }
-  graphAnimFrame = requestAnimationFrame(draw);
-}
-
-// ========== DASHBOARD VIEW ==========
-function renderDashboard() {
-  // Frequency chart
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const values = [18, 32, 27, 41, 23, 12, 8];
-  const max = Math.max(...values);
-  const chartEl = document.getElementById('freqChart');
-  const labelsEl = document.getElementById('freqLabels');
-  chartEl.innerHTML = values.map((v, i) => {
-    const h = Math.max(4, (v / max) * 140);
-    const isToday = i === 6;
-    const color = isToday ? 'var(--accent)' : 'var(--border-light)';
-    return `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
-      <div class="mono" style="font-size:10px;color:${isToday ? 'var(--accent)' : 'var(--fg-dim)'};margin-bottom:6px;">${v}</div>
-      <div class="mini-bar" data-h="${h}" style="height:0;width:100%;background:${color};${isToday ? 'border-radius:3px 3px 0 0;' : ''}"></div>
-    </div>`;
-  }).join('');
-  labelsEl.innerHTML = days.map((d, i) => `<div style="flex:1;text-align:center;font-size:11px;color:${i === 6 ? 'var(--accent)' : 'var(--fg-dim)'};font-weight:${i === 6 ? '700' : '500'};">${d}</div>`).join('');
-
-  // Top resources
-  const topRes = [...resources].sort((a, b) => (b.signal.importance + b.signal.frequency + b.signal.rating) / 3 - (a.signal.importance + a.signal.frequency + a.signal.rating) / 3).slice(0, 6);
-  document.getElementById('topResources').innerHTML = topRes.map((r, i) => {
-    const avg = ((r.signal.importance + r.signal.frequency + r.signal.rating) / 3);
-    const ti = typeIcons[r.type];
-    return `
-      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${i < 5 ? 'border-bottom:1px solid var(--border);' : ''}cursor:pointer;" onclick="openDetail('${r.id}')" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
-        <span class="mono" style="font-size:11px;color:var(--fg-dim);width:18px;">${i + 1}</span>
-        <div class="type-icon" style="background:${ti.bg};color:${ti.color};width:24px;height:24px;border-radius:5px;font-size:10px;"><i class="fas ${ti.icon}"></i></div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
-        </div>
-        <div class="mono" style="font-size:11px;font-weight:600;color:${avg > 0.9 ? 'var(--accent)' : 'var(--fg-dim)'};">${avg.toFixed(2)}</div>
-      </div>`;
-  }).join('');
-
-  // Activity feed
-  const activities = [
-    { action: 'Queried', target: 'embedding models', time: '5m ago', color: 'var(--accent)' },
-    { action: 'Accessed', target: 'DuckDB', time: '30m ago', color: 'var(--teal)' },
-    { action: 'Added', target: 'LanceDB — Serverless Vector DB', time: '1h ago', color: 'var(--green)' },
-    { action: 'Queried', target: 'knowledge graphs', time: '2h ago', color: 'var(--accent)' },
-    { action: 'Accessed', target: 'RAG — Retrieval Augmented Generation', time: '4h ago', color: 'var(--teal)' },
-    { action: 'Updated signal', target: 'Sentence Transformers', time: '6h ago', color: 'var(--purple)' },
-    { action: 'Accessed', target: 'Attention Is All You Need', time: '1d ago', color: 'var(--teal)' },
-  ];
-  document.getElementById('activityFeed').innerHTML = activities.map(a => `
-    <div class="activity-item">
-      <div class="activity-dot" style="background:${a.color};"></div>
-      <div style="flex:1;">
-        <div style="font-size:13px;"><span style="color:var(--fg-muted);">${a.action}</span> <span style="font-weight:600;color:var(--fg);">${a.target}</span></div>
-        <div style="font-size:11px;color:var(--fg-dim);margin-top:2px;">${a.time}</div>
-      </div>
-    </div>`).join('');
-
-  // Topic distribution
-  const topicCounts = {};
-  resources.forEach(r => r.topics.forEach(t => { topicCounts[t] = (topicCounts[t] || 0) + 1; }));
-  const sorted = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  const maxCount = sorted[0][1];
-  document.getElementById('topicDist').innerHTML = sorted.map(([topic, count]) => {
-    const w = (count / maxCount) * 100;
-    const tc = topicColors[topic] || 'tag-dim';
-    // Extract color from tag class
-    const colorMap = { 'tag-amber': 'var(--accent)', 'tag-green': 'var(--green)', 'tag-blue': 'var(--blue)', 'tag-purple': 'var(--purple)', 'tag-teal': 'var(--teal)', 'tag-red': 'var(--red)', 'tag-dim': 'var(--fg-dim)' };
-    const barColor = colorMap[tc] || 'var(--fg-dim)';
-    return `
-      <div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-          <span style="color:var(--fg-muted);">${topic}</span>
-          <span class="mono" style="color:var(--fg-dim);">${count}</span>
-        </div>
-        <div class="signal-bar"><div class="signal-fill" style="width:${w}%;background:${barColor};"></div></div>
-      </div>`;
-  }).join('');
-}
-
-function animateDashBars() {
-  setTimeout(() => {
-    document.querySelectorAll('#freqChart .mini-bar').forEach((bar, i) => {
-      setTimeout(() => { bar.style.height = bar.dataset.h + 'px'; }, i * 60);
-    });
-  }, 100);
-}
-
-// ========== KEYBOARD SHORTCUT ==========
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-    e.preventDefault();
-    switchView('search');
-    setTimeout(() => document.getElementById('searchInput').focus(), 100);
-  }
+/* ============================================================
+   WIRING
+   ============================================================ */
+const searchInput = document.getElementById("search");
+let searchTimer = null;
+searchInput.addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.query = e.target.value.trim();
+    renderResults();
+  }, 120);
 });
 
-// ========== INIT ==========
-renderExploreFilters();
-renderExplore();
-performSearch();
-renderDashboard();
-
-// Resize graph canvas on window resize
-window.addEventListener('resize', () => {
-  if (document.getElementById('view-graph').classList.contains('active')) {
-    initGraph();
-  }
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "" : "dark");
 });
+
+document.getElementById("overlay").addEventListener("click", closePanel);
+document.getElementById("panel-close").addEventListener("click", closePanel);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closePanel();
+});
+
+document.getElementById("view-caps").addEventListener("click", () => {
+  state.view = (state.view === "caps") ? "grid" : "caps";
+  document.getElementById("view-caps").classList.toggle("active", state.view === "caps");
+  renderResults();
+});
+
+document.getElementById("llm-send").addEventListener("click", () => {
+  llmQuery(document.getElementById("llm-query").value);
+});
+document.getElementById("llm-query").addEventListener("keydown", e => {
+  if (e.key === "Enter") llmQuery(e.target.value);
+});
+
+/* Initial render */
+renderFilters();
+renderResults();
 </script>
 </body>
 </html>
